@@ -6,6 +6,17 @@
   "keywords": [
     "pi-package"
   ],
+  "files": [
+    "index.ts",
+    "serenaClient.ts",
+    "serenaServer.ts",
+    "serenaSettings.ts",
+    "serenaResponses.ts",
+    "serenaUtils.ts",
+    "serenaTools.ts",
+    "README.md",
+    "package.json"
+  ],
   "pi": {
     "extensions": [
       "./index.ts"

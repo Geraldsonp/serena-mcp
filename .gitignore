@@ -1,0 +1,5 @@
+.ant-colony/
+node_modules/
+dist/
+coverage/
+*.log

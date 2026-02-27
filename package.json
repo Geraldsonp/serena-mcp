@@ -1,7 +1,7 @@
 {
-  "name": "pi-serena-mcp",
+  "name": "pi-serena-tools",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "keywords": [
     "pi-package"

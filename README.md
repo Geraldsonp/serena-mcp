@@ -1,51 +1,73 @@
-# Serena MCP Extension
+# Pi Serena Tools
 
-A Pi extension that exposes Serena MCP tools as native Pi tools via Streamable HTTP.
+Pi now gains IDE-like editing capabilities by bridging Serena’s semantic code tools into native Pi tools.
+
+A Pi extension library that exposes the Serena MCP toolbox as native Pi tools via Streamable HTTP.
+It auto-starts a per-session Serena MCP server and provides a configurable tool blacklist.
 
 ## Features
 
-- Streamable HTTP transport for MCP calls.
-- Auto-started Serena MCP server scoped to the current project.
-- Project-local auto-load via `.pi/extensions/serena-mcp`.
-- Output truncation aligned with Pi defaults.
-- Reset tool for reconnecting the MCP client.
+- IDE-like editing inside Pi via Serena’s semantic tooling
+- Streamable HTTP transport for MCP calls
+- Auto-started Serena MCP server scoped to the current project
+- Per-instance port allocation (or override via `SERENA_MCP_PORT`)
+- Tool blacklist with a UI menu (`/serena-tool-blocker`)
+- Output truncation aligned with Pi defaults (50KB / 2000 lines)
 
 ## Installation
 
-The extension can be auto-loaded from a project-local `.pi/extensions/serena-mcp` directory or loaded directly with:
+### As a Pi package
 
 ```bash
-pi -e /home/gperez/.pi/serena-mcp/index.ts
+pi install npm:pi-serena-tools
+```
+
+### Local development
+
+```bash
+pi -e /path/to/pi-serena-tools/index.ts
 ```
 
 ## Configuration
 
-No configuration is required for the default workflow. The extension starts a local
-Serena MCP server for the current project and connects to it automatically.
+### Environment
 
-**Requirement:** `uvx` must be available on your PATH (the extension runs `uvx --from git+https://github.com/oraios/serena serena ...`).
+- `SERENA_MCP_PORT` — Optional fixed port for the Serena MCP server (default: auto-select free port).
 
-### Defaults
+### Project settings
 
-- **Timeout:** 20 seconds per request. Override by passing `timeout` (seconds) to tool calls.
-- **Truncation:** 50KB or 2000 lines (Pi defaults).
+Add to `.pi/settings.json` to persist the tool blacklist:
+
+```json
+{
+  "serena": {
+    "blockedTools": ["read", "write", "edit", "ls", "find", "grep"]
+  }
+}
+```
+
+### Command
+
+Use `/serena-tool-blocker` to toggle blocked tools in a TUI menu.
 
 ## Tools
 
-Native tools exposed in Pi:
+The extension exposes Serena’s tool suite, including:
 
-- `find_symbol`
-- `find_referencing_symbols`
-- `insert_after_symbol`
-- `replace_symbol_body`
-- `read_file`
-- `serena_list_tools` (lists available Serena tools)
-- `serena_mcp_reset` (resets the MCP client connection)
+- **Symbolic tools**: `find_symbol`, `find_referencing_symbols`, `get_symbols_overview`, `insert_after_symbol`,
+  `insert_before_symbol`, `replace_symbol_body`, `rename_symbol`, `restart_language_server`
+- **JetBrains tools**: `jet_brains_find_symbol`, `jet_brains_find_referencing_symbols`,
+  `jet_brains_get_symbols_overview`, `jet_brains_type_hierarchy`
+- **File tools**: `read_file`, `list_dir`, `find_file`, `create_text_file`, `replace_content`, `delete_lines`,
+  `replace_lines`, `insert_at_line`, `search_for_pattern`
+- **Workflow/config**: `activate_project`, `check_onboarding_performed`, `onboarding`, `get_current_config`,
+  `switch_modes`, `open_dashboard`, `initial_instructions`, `prepare_for_new_conversation`,
+  `summarize_changes`, `think_about_collected_information`, `think_about_task_adherence`,
+  `think_about_whether_you_are_done`
+- **Memory tools**: `read_memory`, `write_memory`, `list_memories`, `delete_memory`, `rename_memory`, `edit_memory`
+- **Command tools**: `execute_shell_command`
 
-## Error Handling
-
-- Server start or connection failures return `Serena MCP error: ...`.
-- Request cancellation returns `Request cancelled.` with `isError: true`.
+All tool signatures mirror the Serena repo definitions.
 
 ## Usage Examples
 
@@ -73,13 +95,15 @@ replace_symbol_body {
 }
 ```
 
+## Requirements
+
+- `uvx` on PATH (the extension runs `uvx --from git+https://github.com/oraios/serena serena ...`).
+
+## Why this is great
+
+With Serena wired in, Pi can edit code at the symbol level (classes, methods, functions) instead of raw text. That means safer refactors, accurate insertions, and IDE-like navigation directly from the terminal.
+
 ## Notes
 
-- The extension starts the Serena MCP server automatically (context: `default`) and activates the current
-  project (if the tool is available) on session start.
-- Tool parameter details:
-  - `find_symbol`: name_path_pattern, depth, relative_path, include_body, include_kinds, exclude_kinds, substring_matching, max_answer_chars
-  - `find_referencing_symbols`: name_path, relative_path, include_kinds, exclude_kinds, max_answer_chars
-  - `insert_after_symbol`: name_path, relative_path, body
-  - `replace_symbol_body`: name_path, relative_path, body
-  - `read_file`: relative_path, start_line (0-based), end_line (0-based), max_answer_chars
+- The extension activates the current project (if the tool exists) on session start.
+- The Serena MCP server is per Pi instance (no shared port unless `SERENA_MCP_PORT` is set).
